@@ -6,7 +6,6 @@ from bs4 import BeautifulSoup
 import lxml
 from io import StringIO
 import os
-from datetime import datetime
 
 chrome_options = Options()
 options = [
@@ -87,11 +86,13 @@ cr_futures.drop(columns='rate_date', inplace = True)
 
 ## Save to file
 
-# Get today's date in YYYY-MM-DD format
-today_date = datetime.today().strftime('%Y-%m-%d')
+# Name by settlement date so repeat runs on one day can't overwrite an earlier
+# settlement. The prefix differs from the older scraped_cash_rate_* files, which
+# are named by run date and would otherwise clash.
+settlement_date = cr_futures['scrape_date'].max().strftime('%Y-%m-%d')
 
 # Create file paths
-daily_data_path = os.path.join("daily-data", f"scraped_cash_rate_{today_date}.csv")
+daily_data_path = os.path.join("daily-data", f"settlement_cash_rate_{settlement_date}.csv")
 latest_data_path = os.path.join("latest-data", "scraped_cash_rate_latest.csv")
 
 # Write the DataFrame to CSV files
